@@ -1,0 +1,69 @@
+@page "/advanced"
+@rendermode InteractiveServer
+
+@inject IJSRuntime JS
+
+<h1>Blazor Advanced</h1>
+
+<hr />
+
+<h3>Two-way binding</h3>
+
+<input @bind="text" placeholder="Type something..." />
+
+<p>You typed: @text</p>
+
+<hr />
+
+<h3>Cascading Value</h3>
+
+<CascadingValue Value="username">
+    <Child />
+</CascadingValue>
+
+<button @onclick="ChangeUser">Change User</button>
+
+<hr />
+
+<h3>JS → C#</h3>
+
+<button @onclick="TriggerJSCall">Call C# from JS</button>
+
+<p>@jsMessage</p>
+
+<hr />
+
+<h3>C# → JS</h3>
+
+<button @onclick="CallJS">Show JS Alert</button>
+
+@code {
+    private string text = "";
+
+    private string username = "Human";
+
+    private void ChangeUser()
+    {
+        username = username == "Human" ? "Student" : "Human";
+    }
+
+    private string jsMessage = "";
+
+    [JSInvokable]
+    public void ReceiveFromJS(string message)
+    {
+        jsMessage = message;
+        StateHasChanged();
+    }
+
+    private async Task TriggerJSCall()
+    {
+        var objRef = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("callDotNet", objRef);
+    }
+
+    private async Task CallJS()
+    {
+        await JS.InvokeVoidAsync("showAlert", "Hello from C#");
+    }
+}
